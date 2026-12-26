@@ -169,7 +169,7 @@ static const uint8_t openrgb_rgb_matrix_effects_indexes[] = {
 static uint8_t raw_hid_buffer[RAW_EPSIZE];
 
 // Function for handling received data
-void openrgb_raw_hid_receive(uint8_t src, uint8_t *data, uint8_t length) {
+bool openrgb_raw_hid_receive(uint8_t src, uint8_t *data, uint8_t length) {
     // Process the packet based on the protocol ID
     switch (*data) {
         case OPENRGB_GET_PROTOCOL_VERSION:
@@ -200,14 +200,19 @@ void openrgb_raw_hid_receive(uint8_t src, uint8_t *data, uint8_t length) {
         case OPENRGB_DIRECT_MODE_SET_LEDS:
             openrgb_direct_mode_set_leds(data);
             break;
+        default:
+            return false;
     }
-
+    if (src != RAW_HID_SRC_USB || length == 0) {
+        return false;
+    }
     // If sending a response, mark the end of message and send it
     if (*data != OPENRGB_DIRECT_MODE_SET_LEDS) {
         raw_hid_buffer[RAW_EPSIZE - 1] = OPENRGB_END_OF_MESSAGE;
         raw_hid_send(raw_hid_buffer, RAW_EPSIZE);
         memset(raw_hid_buffer, 0x00, RAW_EPSIZE);
     }
+    return true;
 }
 
 // OPENRGB_GET_PROTOCOL_VERSION

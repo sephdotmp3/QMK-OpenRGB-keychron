@@ -59,4 +59,4 @@ void openrgb_set_mode(uint8_t *data);
 void openrgb_direct_mode_set_single_led(uint8_t *data);
 void openrgb_direct_mode_set_leds(uint8_t *data);
 
-void openrgb_raw_hid_receive(uint8_t src, uint8_t *data, uint8_t length);
+bool openrgb_raw_hid_receive(uint8_t src, uint8_t *data, uint8_t length);
